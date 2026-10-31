@@ -20,6 +20,16 @@ jobs:
       - name: Install
         run: npm install
 
+      - name: Verify database configuration (no connection attempt)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL secret is missing or empty. Configure a reachable production PostgreSQL connection before running ingestion."
+            exit 1
+          fi
+          echo "DATABASE_URL is present; this check does not prove database reachability."
+
       - name: Ingest Treasury observations
         run: npm run ingest:treasury
         env:
