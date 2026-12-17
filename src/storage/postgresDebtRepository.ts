@@ -7,7 +7,7 @@ import type { DebtObservationRepository } from "./debtRepository";
 
 interface DebtObservationRow extends QueryResultRow {
   id: string;
-  record_date: string;
+  record_date: string | Date;
   total_public_debt_outstanding: string;
   debt_held_by_public: string;
   intragovernmental_holdings: string;
@@ -24,7 +24,7 @@ interface DebtObservationRow extends QueryResultRow {
 function mapRow(row: DebtObservationRow): DebtObservation {
   return {
     id: row.id,
-    recordDate: row.record_date.slice(0, 10),
+    recordDate: typeof row.record_date === "string" ? row.record_date.slice(0, 10) : row.record_date.toISOString().slice(0, 10),
     totalPublicDebtOutstanding: row.total_public_debt_outstanding,
     debtHeldByPublic: row.debt_held_by_public,
     intragovernmentalHoldings: row.intragovernmental_holdings,
@@ -109,9 +109,10 @@ export class PostgresDebtObservationRepository
 
     const result = await this.pool.query<DebtObservationRow>(
       `
-      SELECT *
+      SELECT DISTINCT ON (record_date) *
       FROM debt_observations
-      ORDER BY record_date DESC, retrieved_at DESC
+      WHERE validation_status <> 'fail'
+      ORDER BY record_date DESC, retrieved_at DESC, id DESC
       LIMIT $1
       `,
       [limit]

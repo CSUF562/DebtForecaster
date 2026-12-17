@@ -57,7 +57,7 @@ export async function GET() {
           reachable: false
         },
         message:
-          error instanceof Error ? error.message : "Unknown database failure"
+          "Database connectivity check failed."
       },
       {
         status: 503,

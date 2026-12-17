@@ -7,13 +7,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test tests/**/*.test.ts",
-    "test:debt": "tsx --test tests/debt.test.ts",
+    "test": "node --import tsx --test tests/**/*.test.ts",
+    "test:debt": "node --import tsx --test tests/debt.test.ts",
     "typecheck": "tsc --noEmit",
-    "smoke:treasury": "tsx scripts/treasury-smoke.ts",
-    "ingest:treasury": "tsx scripts/ingest-treasury.ts",
-    "db:migrate": "tsx scripts/migrate.ts",
-    "smoke:app": "tsx scripts/app-smoke.ts"
+    "smoke:treasury": "node --import tsx scripts/treasury-smoke.ts",
+    "ingest:treasury": "node --import tsx scripts/ingest-treasury.ts",
+    "db:migrate": "node --import tsx scripts/migrate.ts",
+    "smoke:app": "node --import tsx scripts/app-smoke.ts"
   },
   "dependencies": {
     "next": "^15.5.0",

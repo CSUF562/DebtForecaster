@@ -24,8 +24,8 @@ function chartPoints(values: number[], width: number, height: number): string {
 }
 
 export default async function HistoryPage() {
-  const snapshot = await getDebtSnapshot({ pageSize: 45 });
-  const history = [...snapshot.history]
+  const snapshot = await getDebtSnapshot({ pageSize: 45 }).catch(() => null);
+  const history = [...(snapshot?.history ?? [])]
     .filter(item => item.validationStatus !== "fail")
     .sort((a, b) => a.recordDate.localeCompare(b.recordDate));
 

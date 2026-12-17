@@ -1292,3 +1292,13 @@ h1 {
     grid-template-columns: 2.5rem 1fr;
   }
 }
+
+/* Free tools: accessible touch targets and readouts on narrow devices. */
+.action-button, .horizon-control button, .main-nav a { min-height: 44px; }
+.main-nav a { display: inline-flex; align-items: center; }
+.action-button { border:1px solid #88b9df; border-radius:.65rem; background:#16324a; color:#f4f7fb; padding:.7rem 1rem; cursor:pointer; }
+.control input:not([type="range"]) { font:inherit; color:inherit; background:#101b29; padding:.8rem; border:1px solid #52667d; border-radius:.5rem; min-height:44px; min-width:0; }
+.control input[type="range"] { min-height:44px; accent-color:#88b9df; }
+.calculator-total { font-size:clamp(1.6rem,5vw,3.4rem); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+:focus-visible { outline: 3px solid #91cfff; outline-offset: 3px; }
+@media(max-width:700px) { .shell { padding-top:2rem; } .debt { overflow-wrap:anywhere; } .main-nav { gap:.9rem; } .forecast-row { grid-template-columns:3.8rem minmax(0,1fr) 6rem; } }

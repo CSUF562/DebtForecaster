@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import type { DebtObservation } from "../fiscal/debt";
-import { selectLatestPublishableObservation } from "../fiscal/debt";
+import { selectLatestPublishableObservation, selectPublishableHistory } from "../fiscal/debt";
 import {
   explainAccountingChange,
   type WhatChangedExplanation
@@ -43,6 +44,7 @@ export function buildDailyAccountingBrief(
   context: ContextEvidence[] = []
 ): DailyAccountingBrief {
   const release = getReleaseMetadata();
+  history = selectPublishableHistory(history);
   const latest = selectLatestPublishableObservation(history);
 
   if (!latest) {
@@ -61,10 +63,6 @@ export function buildDailyAccountingBrief(
     };
   }
 
-  const publicationId = `daily-brief-${latest.recordDate}-${(
-    release.commitSha ?? "local"
-  ).slice(0, 12)}`;
-
   const prior =
     history
       .filter(
@@ -73,6 +71,11 @@ export function buildDailyAccountingBrief(
           item.recordDate < latest.recordDate
       )
       .sort((a, b) => b.recordDate.localeCompare(a.recordDate))[0] ?? null;
+
+  const revisionKey = createHash("sha256")
+    .update(JSON.stringify([latest.id, prior?.id ?? null, context.map(item => item.id).sort(), release.commitSha ?? "local"]))
+    .digest("hex").slice(0, 16);
+  const publicationId = `daily-brief-${latest.recordDate}-${revisionKey}`;
 
   if (!prior) {
     return {

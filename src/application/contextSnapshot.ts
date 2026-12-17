@@ -80,7 +80,8 @@ function buildCoverage(status: ContextSourceStatus[]): ContextCoverage {
 }
 
 export async function getContextSnapshot(
-  asOfDate: string | null
+  asOfDate: string | null,
+  options: { persist?: boolean } = {}
 ): Promise<ContextSnapshot> {
   const items: ContextEvidence[] = [];
   const status: ContextSourceStatus[] = [];
@@ -145,6 +146,12 @@ export async function getContextSnapshot(
   }
 
   for (const definition of definitions) {
+    const cached = persistedBySource.get(definition.sourceKey);
+    if (!options.persist && cached) {
+      items.push(asContextEvidence(cached));
+      status.push({ source: definition.name, sourceKey: definition.sourceKey, status: "available", origin: "persisted", reason: "Latest applicable stored evidence; updated by scheduled ingestion." });
+      continue;
+    }
     try {
       const item = await definition.run(asOfDate);
 
@@ -154,7 +161,7 @@ export async function getContextSnapshot(
           : undefined;
         let evidence = item;
 
-        if (repository) {
+        if (repository && options.persist) {
           try {
             const saved = await repository.save(definition.sourceKey, item);
             persistence = saved.status;

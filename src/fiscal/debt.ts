@@ -43,7 +43,7 @@ export interface FetchDebtOptions {
 
 const ADAPTER_VERSION = "1.0.0";
 
-function parseCurrencyToCents(value: string): bigint {
+export function parseCurrencyToCents(value: string): bigint {
   if (!/^\d+(\.\d{1,2})?$/.test(value)) {
     throw new Error(`Invalid non-negative currency value: ${value}`);
   }
@@ -151,16 +151,18 @@ export function reconcileObservations(
   return versions;
 }
 
-export function selectLatestPublishableObservation(
-  observations: DebtObservation[]
-): DebtObservation | null {
-  const valid = observations
-    .filter(item => item.validationStatus !== "fail")
-    .sort((a, b) => b.recordDate.localeCompare(a.recordDate));
-
-  return valid[0] ?? null;
+/** One accepted revision per date; original rows remain in persistent evidence history. */
+export function selectPublishableHistory(observations: DebtObservation[]): DebtObservation[] {
+  const sorted = observations.filter(item => item.validationStatus !== "fail")
+    .sort((a,b) => b.recordDate.localeCompare(a.recordDate) ||
+      b.retrievedAt.localeCompare(a.retrievedAt) || b.id.localeCompare(a.id));
+  const seen = new Set<string>();
+  return sorted.filter(item => { if (seen.has(item.recordDate)) return false; seen.add(item.recordDate); return true; });
 }
 
+export function selectLatestPublishableObservation(observations: DebtObservation[]): DebtObservation | null {
+  return selectPublishableHistory(observations)[0] ?? null;
+}
 export function buildDebtToPennyUrl(pageSize = 30): string {
   const url = new URL(TREASURY_DEBT_TO_PENNY_URL);
   url.searchParams.set(
@@ -177,7 +179,20 @@ export async function fetchRecentDebtObservations(
 ): Promise<DebtObservation[]> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const retrievedAt = options.retrievedAt ?? new Date();
-  const response = await fetchImpl(buildDebtToPennyUrl(options.pageSize));
+  const url = buildDebtToPennyUrl(options.pageSize);
+  let response: Response | undefined;
+  // Injected test adapters are attempted once; live calls retry transient failures.
+  const attempts = options.fetchImpl ? 1 : 3;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      response = await fetchImpl(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
+      if (response.ok || (response.status < 500 && response.status !== 429) || attempt === attempts - 1) break;
+    } catch (error) {
+      if (attempt === attempts - 1) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+  }
+  if (!response) throw new Error("Treasury source unavailable");
 
   if (!response.ok) {
     throw new Error(

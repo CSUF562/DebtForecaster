@@ -17,22 +17,12 @@ export async function GET() {
       contextSnapshot.items
     );
 
-    let persistence:
-      | "inserted"
-      | "duplicate"
-      | "skipped"
-      | "unavailable" = "unavailable";
-
-    if (process.env.DATABASE_URL && snapshot.latest) {
+    let persistence: "stored" | "not-yet-published" | "unavailable" = "unavailable";
+    if (process.env.DATABASE_URL && brief.publicationId) {
       try {
-        const saved = await getPostgresDailyPublicationRepository().save(
-          snapshot.latest.recordDate,
-          brief
-        );
-        persistence = saved.status;
-      } catch (error) {
-        console.warn("Daily publication persistence unavailable:", error);
-      }
+        persistence = await getPostgresDailyPublicationRepository().getById(brief.publicationId)
+          ? "stored" : "not-yet-published";
+      } catch { /* keep explicit unavailable state */ }
     }
 
     return NextResponse.json(

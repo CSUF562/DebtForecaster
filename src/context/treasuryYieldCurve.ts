@@ -101,6 +101,7 @@ export async function fetchTreasuryYieldCurveContext(
   const fetchImpl = options.fetchImpl ?? fetch;
   const sourceUrl = buildFeedUrl(options.asOfDate);
   const response = await fetchImpl(sourceUrl, {
+    signal: AbortSignal.timeout(8000),
     headers: {
       Accept: "application/xml,text/xml;q=0.9,*/*;q=0.1",
       "User-Agent": "Project-Enclave/1.0"

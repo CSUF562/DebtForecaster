@@ -1,6 +1,7 @@
 import {
   fetchRecentDebtObservations,
   selectLatestPublishableObservation,
+  selectPublishableHistory,
   type DebtObservation,
   type FetchDebtOptions
 } from "../fiscal/debt";
@@ -46,6 +47,7 @@ export function buildDebtSnapshotFromHistory(
   now: Date = new Date(),
   dataSource: DebtSnapshotSource = "provided-history"
 ): DebtSnapshot {
+  history = selectPublishableHistory(history);
   const latest = selectLatestPublishableObservation(history);
 
   if (!latest) {
@@ -108,11 +110,13 @@ export async function getDebtSnapshot(
       const storedHistory = await readStoredHistory(pageSize);
 
       if (storedHistory.length > 0) {
-        return buildDebtSnapshotFromHistory(
-          storedHistory,
-          now,
-          "database"
-        );
+        const stored = buildDebtSnapshotFromHistory(storedHistory, now, "database");
+        if (stored.freshness?.status === "current") return stored;
+        try {
+          const live = buildDebtSnapshotFromHistory(await fetchRecentDebtObservations({ pageSize }), now, "treasury-live");
+          if (live.latest && (!stored.latest || live.latest.recordDate > stored.latest.recordDate)) return live;
+        } catch { /* Keep the explicitly dated last validated database observation. */ }
+        return stored;
       }
     } catch (error) {
       console.warn(

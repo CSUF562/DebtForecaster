@@ -2,7 +2,7 @@
 
 ERC13 is Project Enclave's internal evidence and editorial governance protocol.
 
-The current implementation includes Gates 1 through 8.
+The current implementation includes definitions for Gates 1 through 13 (a gate may be not-applicable when its evidence is absent).
 
 ## G1 — Source lineage
 
@@ -104,3 +104,12 @@ Purpose:
 **Uncertainty should be preserved when uncertainty is itself part of the truth.**
 
 ERC13 is intended to function as an editorial immune system: it does not prevent interpretation, but it attempts to stop unsupported certainty from passing into public output as established knowledge.
+
+## G9–G13 (implemented in the governance engine)
+- G9 — Corroboration independence
+- G10 — Counterevidence
+- G11 — Wording calibration
+- G12 — Revision triggers
+- G13 — Contestability and agency
+
+See the existing implementation and tests for operational criteria; these labels do not replace Joel's approved definitions.

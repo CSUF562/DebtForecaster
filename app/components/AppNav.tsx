@@ -12,8 +12,9 @@ export function AppNav() {
           <Link href="/learn">Learn</Link>
           <Link href="/history">History</Link>
           <Link href="/publications">Archive</Link>
+          <Link href="/calculator">Calculator</Link>
           <Link href="/forecaster">Forecaster</Link>
-          <Link href="/premium">Premium</Link>
+          <Link href="/install">Install</Link>
           <Link href="/evidence">Evidence</Link>
           <Link href="/methodology">Methodology</Link>
         </nav>

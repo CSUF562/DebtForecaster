@@ -1,6 +1,11 @@
+import { getDebtSnapshot } from "../src/application/debtSnapshot.js";
+import { getContextSnapshot } from "../src/application/contextSnapshot.js";
+import { buildDailyAccountingBrief } from "../src/application/dailyBrief.js";
+import { getPostgresDailyPublicationRepository } from "../src/storage/postgresDailyPublicationRepository.js";
 import { fetchRecentDebtObservations } from "../src/fiscal/debt.js";
 import {
   getPostgresDebtRepository,
+  getDatabasePool,
   recordIngestionRun
 } from "../src/storage/postgresDebtRepository.js";
 
@@ -29,6 +34,7 @@ async function main() {
       else duplicates += 1;
     }
 
+    if (received === 0 || rejected === received) throw new Error("No validated Treasury observations received");
     const completedAt = new Date();
     const status = rejected > 0 ? "partial" : "success";
 
@@ -84,7 +90,19 @@ async function main() {
   }
 }
 
-main().catch(error => {
+async function publishDailyBrief() {
+  const snapshot = await getDebtSnapshot();
+  if (snapshot.dataSource !== "database" || !snapshot.latest || !snapshot.publication.canPresentAsCurrent) {
+    throw new Error("Daily publication requires a current persisted Treasury observation.");
+  }
+  const context = await getContextSnapshot(snapshot.latest.recordDate, { persist: true });
+  const brief = buildDailyAccountingBrief(snapshot.history, context.items);
+  if (brief.publicationStatus !== "publishable") throw new Error("ERC13 or insufficient history blocked publication.");
+  const result = await getPostgresDailyPublicationRepository().save(snapshot.latest.recordDate, brief);
+  console.log(JSON.stringify({ publication: result.status, date: snapshot.latest.recordDate, id: brief.publicationId }));
+}
+
+main().then(publishDailyBrief).catch(error => {
   console.error(error);
   process.exitCode = 1;
-});
+}).finally(async () => { if (process.env.DATABASE_URL) await getDatabasePool().end(); });

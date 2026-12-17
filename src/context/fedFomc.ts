@@ -100,6 +100,7 @@ export async function fetchFedFomcContext(
   const fetchImpl = options.fetchImpl ?? fetch;
 
   const indexResponse = await fetchImpl(FOMC_INDEX_URL, {
+    signal: AbortSignal.timeout(8000),
     headers: {
       Accept: "text/html,application/xhtml+xml",
       "User-Agent": "Project-Enclave/1.0"
@@ -120,6 +121,7 @@ export async function fetchFedFomcContext(
   if (!selected) return null;
 
   const statementResponse = await fetchImpl(selected.sourceUrl, {
+    signal: AbortSignal.timeout(8000),
     headers: {
       Accept: "text/html,application/xhtml+xml",
       "User-Agent": "Project-Enclave/1.0"

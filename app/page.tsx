@@ -61,11 +61,11 @@ export default async function HomePage() {
               <strong>{changeLabel(snapshot.trends.previous?.absoluteChange)}</strong>
             </div>
             <div>
-              <span>7-day change</span>
+              <span>7-day comparison {snapshot.trends.sevenDay && `(${snapshot.trends.sevenDay.intervalDays} days)`}</span>
               <strong>{changeLabel(snapshot.trends.sevenDay?.absoluteChange)}</strong>
             </div>
             <div>
-              <span>30-day change</span>
+              <span>30-day comparison {snapshot.trends.thirtyDay && `(${snapshot.trends.thirtyDay.intervalDays} days)`}</span>
               <strong>{changeLabel(snapshot.trends.thirtyDay?.absoluteChange)}</strong>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default async function HomePage() {
           <p className="status warning">
             Treasury data could not be validated right now. Enclave will not substitute an unverified headline value.
           </p>
-          <p className="technical">{message}</p>
+          <p className="technical">Please try again later.</p>
         </section>
       </main>
     );

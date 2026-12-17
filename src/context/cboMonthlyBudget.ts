@@ -79,6 +79,7 @@ export async function fetchCboMonthlyBudgetContext(
 ): Promise<ContextEvidence | null> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const response = await fetchImpl(CBO_REPORTS_URL, {
+    signal: AbortSignal.timeout(8000),
     headers: {
       Accept: "text/html,application/xhtml+xml",
       "User-Agent": "Project-Enclave/1.0"

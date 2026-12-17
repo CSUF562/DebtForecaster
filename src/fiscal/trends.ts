@@ -1,4 +1,4 @@
-import type { DebtObservation } from "./debt";
+import { selectPublishableHistory, type DebtObservation } from "./debt";
 
 export interface DebtChange {
   evidenceClass: "derived";
@@ -88,7 +88,7 @@ export function findPriorObservationAtOrBefore(
   target.setUTCDate(target.getUTCDate() - targetDaysBack);
   const targetDate = target.toISOString().slice(0, 10);
 
-  const candidates = history
+  const candidates = selectPublishableHistory(history)
     .filter(item =>
       item.validationStatus !== "fail" &&
       item.recordDate < current.recordDate &&
@@ -107,7 +107,7 @@ export function buildTrendSummary(
   sevenDay: DebtChange | null;
   thirtyDay: DebtChange | null;
 } {
-  const priorValid = history
+  const priorValid = selectPublishableHistory(history)
     .filter(item =>
       item.validationStatus !== "fail" &&
       item.recordDate < latest.recordDate
